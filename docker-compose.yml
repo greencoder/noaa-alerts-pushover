@@ -1,0 +1,25 @@
+services:
+  noaa-alerts:
+    build: .
+    container_name: noaa-alerts-pushover
+    restart: unless-stopped
+    volumes:
+      # Note: If config.txt or counties.json don't exist, the container will
+      # automatically create them from .example files on first run
+      - ./config.txt:/app/config.txt:ro
+      - ./counties.json:/app/counties.json:ro
+      - ./output:/app/output
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=UTC
+      # Container runs in scheduler mode only
+      # Schedule intervals are configured in config.txt [schedule] section
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    # Uncomment to pass additional arguments to scheduler.py or fetch.py:
+    # command: ["--debug"]

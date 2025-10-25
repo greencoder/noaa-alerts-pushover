@@ -7,8 +7,12 @@ CUR_DIR = os.path.dirname(os.path.realpath(__file__))
 OUTPUT_DIR = os.path.join(CUR_DIR, 'output')
 
 files_to_delete = []
-output_files = os.listdir(OUTPUT_DIR)
-
+if os.path.exists(OUTPUT_DIR):
+    output_files = os.listdir(OUTPUT_DIR)
+else:
+    print(f"Directory {OUTPUT_DIR} does not exist. Skipping cleanup.")
+    output_files = []
+    
 for filename in output_files:
     
     if filename.endswith('.html'):
@@ -29,11 +33,11 @@ for filename in output_files:
         else:
             continue
 
-        now_ts = arrow.utcnow().timestamp
+        now_ts = arrow.utcnow().timestamp()
         if expires_at < now_ts:
             files_to_delete.append(filepath)
 
 
 for filepath in files_to_delete:
-    print 'Deleting filepath: %s' % filepath
+    print('Deleting filepath: %s' % filepath)
     os.remove(filepath)
